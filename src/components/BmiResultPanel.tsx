@@ -1,9 +1,10 @@
-import { Info } from 'lucide-react';
+import { ArrowDownRight, Info } from 'lucide-react';
 import { BmiCalculationResult, ValidationErrors } from '../utils/bmi';
 
 interface BmiResultPanelProps {
   result: BmiCalculationResult | null;
   errors: ValidationErrors;
+  onSaveToCloud?: () => void;
 }
 
 const SCALE_MIN = 12;
@@ -14,7 +15,7 @@ function clampScalePercent(bmi: number): number {
   return ((clamped - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100;
 }
 
-export function BmiResultPanel({ result, errors }: BmiResultPanelProps) {
+export function BmiResultPanel({ result, errors, onSaveToCloud }: BmiResultPanelProps) {
   const markerPercent = result ? clampScalePercent(result.roundedBmi) : 0;
   const markerX = (markerPercent / 100) * 600;
 
@@ -184,6 +185,19 @@ export function BmiResultPanel({ result, errors }: BmiResultPanelProps) {
                 </p>
               </div>
             </div>
+
+            {onSaveToCloud && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={onSaveToCloud}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 hover:text-teal-950 hover:underline underline-offset-4 transition-colors cursor-pointer"
+                >
+                  <span>Record this measurement for a person in Cloud Storage</span>
+                  <ArrowDownRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <div className="py-8 px-5 bg-slate-50 border border-slate-200 rounded-md space-y-3">

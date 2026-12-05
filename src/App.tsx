@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { BmiForm } from './components/BmiForm';
 import { BmiResultPanel } from './components/BmiResultPanel';
 import { CategoryTable } from './components/CategoryTable';
+import { CloudRecordsSection } from './components/CloudRecordsSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { ScreeningSection } from './components/ScreeningSection';
 import { calculateBmi, validateMeasurements } from './utils/bmi';
@@ -13,6 +15,7 @@ export default function App() {
   const [heightInput, setHeightInput] = useState<string>(DEFAULT_HEIGHT_M);
   const [weightInput, setWeightInput] = useState<string>(DEFAULT_WEIGHT_KG);
   const [showValidation, setShowValidation] = useState<boolean>(true);
+  const personInputRef = useRef<HTMLInputElement | null>(null);
 
   const validation = useMemo(
     () => validateMeasurements(heightInput, weightInput),
@@ -59,6 +62,20 @@ export default function App() {
     setShowValidation(true);
   };
 
+  const handleLoadMeasurement = (height: string, weight: string) => {
+    setHeightInput(height);
+    setWeightInput(weight);
+    setShowValidation(true);
+    document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleJumpToSave = () => {
+    document.getElementById('records')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      personInputRef.current?.focus();
+    }, 250);
+  };
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Header onReset={handleReset} />
@@ -80,8 +97,8 @@ export default function App() {
             Body Mass Index Calculator
           </h1>
           <p className="text-base text-slate-600 leading-relaxed">
-            Compute Body Mass Index from height in metres and weight in kilograms, inspect your
-            classification against standard adult thresholds, and review clinical screening guidance.
+            Compute Body Mass Index from height in metres and weight in kilograms, save records for
+            multiple people in cloud storage, and review standard adult screening thresholds.
           </p>
         </section>
 
@@ -105,9 +122,22 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-7">
-            <BmiResultPanel result={calculationResult} errors={validation.errors} />
+            <BmiResultPanel
+              result={calculationResult}
+              errors={validation.errors}
+              onSaveToCloud={handleJumpToSave}
+            />
           </div>
         </div>
+
+        {/* Cloud Storage Records Directory */}
+        <ErrorBoundary>
+          <CloudRecordsSection
+            currentResult={calculationResult}
+            onLoadMeasurement={handleLoadMeasurement}
+            personInputRef={personInputRef}
+          />
+        </ErrorBoundary>
 
         {/* Standard Adult Category Table */}
         <CategoryTable

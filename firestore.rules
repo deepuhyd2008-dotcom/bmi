@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidBmiRecord(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'personName',
+          'heightMeters',
+          'weightKg',
+          'bmi',
+          'categoryId',
+          'categoryLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'personName',
+          'heightMeters',
+          'weightKg',
+          'bmi',
+          'categoryId',
+          'categoryLabel',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.personName is string
+        && data.personName.size() >= 1
+        && data.personName.size() <= 80
+        && data.heightMeters is number
+        && data.heightMeters >= 0.5
+        && data.heightMeters <= 2.75
+        && data.weightKg is number
+        && data.weightKg >= 10
+        && data.weightKg <= 500
+        && data.bmi is number
+        && data.bmi >= 1
+        && data.bmi <= 2000
+        && data.categoryId is string
+        && data.categoryId.size() >= 1
+        && data.categoryId.size() <= 32
+        && data.categoryId in ['underweight', 'healthy', 'overweight', 'obesity_1', 'obesity_2', 'obesity_3']
+        && data.categoryLabel is string
+        && data.categoryLabel.size() >= 1
+        && data.categoryLabel.size() <= 40
+        && data.categoryLabel in [
+          'Underweight',
+          'Healthy Weight',
+          'Overweight',
+          'Obesity (Class I)',
+          'Obesity (Class II)',
+          'Obesity (Class III)'
+        ]
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /bmiRecords/{recordId} {
+      allow get: if isVerifiedUser()
+        && isValidId(recordId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(recordId)
+        && isValidBmiRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(recordId)
+        && isValidBmiRecord(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'personName',
+          'heightMeters',
+          'weightKg',
+          'bmi',
+          'categoryId',
+          'categoryLabel',
+          'notes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(recordId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

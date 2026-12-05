@@ -24,16 +24,16 @@ export function Header({ onReset }: HeaderProps) {
             Calculator
           </a>
           <a
+            href="#records"
+            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Saved Records
+          </a>
+          <a
             href="#categories"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Category Table
-          </a>
-          <a
-            href="#methodology"
-            className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Methodology
           </a>
           <a
             href="#disclaimer"
