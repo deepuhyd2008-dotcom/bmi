@@ -1,0 +1,6 @@
+{
+  "name": "BMI Calculator & Adult Category Reference",
+  "description": "Clinical Body Mass Index calculator using metric height (m) and weight (kg) with input validation, standard adult category table, and screening disclaimer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
