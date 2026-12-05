@@ -89,7 +89,7 @@ export function BmiResultPanel({ result, errors }: BmiResultPanelProps) {
               </div>
 
               <svg
-                viewBox="0 0 600 66"
+                viewBox="-8 0 616 66"
                 className="w-full h-auto overflow-visible"
                 role="img"
                 aria-label={`BMI scale showing ${result.roundedBmi.toFixed(1)} kg/m² in the ${result.category.label} range`}

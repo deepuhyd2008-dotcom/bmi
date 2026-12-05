@@ -38,21 +38,17 @@ export function BmiForm({
   onClear,
   onApplySample,
 }: BmiFormProps) {
+  const hasNumericHeight = heightInput.trim() !== '' && Number.isFinite(Number(heightInput));
   const numericHeight = Number(heightInput);
-  const sliderHeight =
-    Number.isFinite(numericHeight) && numericHeight >= HEIGHT_MIN_M && numericHeight <= 2.4
-      ? numericHeight
-      : numericHeight > 2.4
-        ? 2.4
-        : 1.75;
+  const sliderHeight = hasNumericHeight
+    ? Math.max(HEIGHT_MIN_M, Math.min(2.4, numericHeight))
+    : 1.75;
 
+  const hasNumericWeight = weightInput.trim() !== '' && Number.isFinite(Number(weightInput));
   const numericWeight = Number(weightInput);
-  const sliderWeight =
-    Number.isFinite(numericWeight) && numericWeight >= WEIGHT_MIN_KG && numericWeight <= 220
-      ? numericWeight
-      : numericWeight > 220
-        ? 220
-        : 68;
+  const sliderWeight = hasNumericWeight
+    ? Math.max(WEIGHT_MIN_KG, Math.min(220, numericWeight))
+    : 68;
 
   const heightError = showValidation ? errors.height : undefined;
   const weightError = showValidation ? errors.weight : undefined;
